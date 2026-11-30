@@ -78,7 +78,7 @@ body.auth-page {
     text-decoration: none;
 }
 
-.back-home:hover{background: var(--bg-hover);}
+.back-home:hover {background: var(--bg-hover);}
 
 .auth-card { 
     background-color: var(--surface);
@@ -498,6 +498,8 @@ a.logout-btn{
 @media (prefers-reduced-motion: reduce){.toast{animation:none;}}
 a.add-to-cart-btn{display: inline-block; text-decoration: none; color: var(--text);}
 .view-cart-btn{background: var(--bg-hover);}
+
+.add-to-cart-btn:hover{background: var(--bg-hover);}
 /*---------------------------------------------------------------------------------*/
 /* Categories page */
 
@@ -663,7 +665,7 @@ a.add-to-cart-btn{display: inline-block; text-decoration: none; color: var(--tex
 #results{transition: opacity 0.15s;}
 #results.loading{opacity: 0.55;}
 
-.filter-bar .search-btn{padding: 10px 16px; font-size: 14px#;}
+.filter-bar .search-btn{padding: 10px 16px; font-size: 14px;}
 /*---------------------------------------------------------------------------------*/
 /* search suggest styling */
 
@@ -800,11 +802,6 @@ a.add-to-cart-btn{display: inline-block; text-decoration: none; color: var(--tex
     font-size: 15px;
     font-weight: 500;
     cursor: pointer;
-}
-
-.add-to-cart-btn:disabled{
-    cursor: not-allowed;
-    color: var(--text-muted);
 }
 
 .related-heading{text-align: center;}
