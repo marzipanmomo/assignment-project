@@ -13,6 +13,8 @@
         let controller = null;
         let activeIndex = -1;
         let allItems = null;                                 // cache of the "everything" list
+        let items = [];
+        let typed = input.value;
 
         list.id = 'suggest-list-' + (++counter);
         list.setAttribute('role', 'listbox');
@@ -24,46 +26,74 @@
         function setOpen(open) {
             list.hidden = !open;
             input.setAttribute('aria-expanded', String(open));
-            if (!open) activeIndex = -1;
+            if (!open) {
+                activeIndex = -1;
+                input.removeAttribute('aria-activedescendant');
+            }
         }
 
         function updateClear() {
             if (clear) clear.hidden = input.value === '';
         }
 
-        function render(items) {
+        function highlight(index){
+            const rows = list.querySelectorAll('li');
+            activeIndex = index;
+            rows.forEach(function(li, i){
+                li.classList.toggle('active', i === index);
+            });
+
+            if(index >= 0){
+                input.value = items[index].label;
+                input.setAttribute('aria-activedescendant', rows[index].id);
+                rows[index].scrollIntoView({block: 'nearest'});
+            }
+            else{
+                input.value = typed;
+                input.removeAttribute('aria-activedescendant')
+            }
+
+            input.setSelectionRange(input.value.length, input.value.length);
+            updateClear();
+        }
+
+        function render(list_items) {
+            items = list_items;
             list.innerHTML = '';
-            items.forEach(function (item) {
+            items.forEach(function (item, i) {
                 const li = document.createElement('li');
+                li.id = list.id + '-opt-' + i;
                 li.setAttribute('role', 'option');
                 const a = document.createElement('a');
                 a.href = item.url;
 
+                // products get a thumbnail (or a grey square if they have no photo); other rows get none
                 let thumb = null;
-                if(item.image !== undefined){
+                if (item.image !== undefined) {
                     thumb = document.createElement(item.image ? 'img' : 'span');
                     thumb.className = 'suggest-thumb';
-                    if(item.image){
+                    if (item.image) {
                         thumb.src = item.image;
                         thumb.alt = '';
                         thumb.width = 40;
                         thumb.height = 40;
-                        thumb.loading = 'lazy'
+                        thumb.loading = 'lazy';
                     }
                 }
 
                 const label = document.createElement('span');
-                label.className = 'suggest-label'
-                label.textContent = item.label;           // textContent, never innerHTML
+                label.className = 'suggest-label';
+                label.textContent = item.label;
                 const kind = document.createElement('span');
                 kind.className = 'suggest-kind';
                 kind.textContent = item.kind;
 
-                if(thumb) a.append(thumb, label, kind); else a.append(label, kind);
+                if (thumb) a.append(thumb, label, kind); else a.append(label, kind);
                 li.appendChild(a);
                 list.appendChild(li);
             });
             activeIndex = -1;
+            input.removeAttribute('aria-activedescendant');
             setOpen(items.length > 0);
         }
 
@@ -87,6 +117,7 @@
         }
 
         input.addEventListener('input', function () {
+            typed = input.value;
             updateClear();
             clearTimeout(timer);
             timer = setTimeout(load, 150);
@@ -97,9 +128,14 @@
             load();
         });
 
+        input.addEventListener('click', function(){
+            if (list.hidden) load();
+        });
+
         if (clear) {
             clear.addEventListener('click', function () {
                 input.value = '';
+                typed = '';
                 updateClear();
                 // if this page is showing results for a search, reset them
                 if (hadQuery && form) {
@@ -112,21 +148,26 @@
         }
 
         input.addEventListener('keydown', function (e) {
-            const links = list.querySelectorAll('a');
-            if (e.key === 'Escape') { setOpen(false); return; }
-            if (list.hidden || !links.length) return;
+            if (e.key === 'Escape') { 
+                if(activeIndex >= 0) highlight(-1);
+                setOpen(false); 
+                return; 
+            }
+            if(e.key === 'ArrowDown' && list.hidden){
+                e.preventDefault();
+                load();
+                return;
+            }
+            if (list.hidden || !items.length) return;
 
-            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            if (e.key === 'ArrowDown') {
                 e.preventDefault();
-                const step = e.key === 'ArrowDown' ? 1 : -1;
-                activeIndex = (activeIndex + step + links.length) % links.length;
-                links.forEach(function (l, i) {
-                    l.parentElement.classList.toggle('active', i === activeIndex);
-                });
-                links[activeIndex].scrollIntoView({ block: 'nearest' });
-            } else if (e.key === 'Enter' && activeIndex >= 0) {
+                // past the last row, go back to the typed text
+                highlight(activeIndex + 1 >= items.length ? -1 : activeIndex + 1);
+            } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
-                links[activeIndex].click();
+                // from the typed text, jump to the last row
+                highlight(activeIndex === -1 ? items.length - 1 : activeIndex - 1);
             }
         });
 
@@ -142,9 +183,14 @@
             });
         }
 
+        window.addEventListener('pagehide', function(){
+            if (showAll) input.value = input.defaultValue;
+        });
+
         window.addEventListener('pageshow', function(){
             setOpen(false);
             if(showAll) input.value = input.defaultValue;
+            typed = input.value;
             if(document.activeElement === input) input.blur();
             updateClear();
         });
