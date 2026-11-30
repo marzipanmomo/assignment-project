@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from .forms import ContactForm
-from .models import Product, Category
+from .forms import ContactForm, CheckoutForm
+from .models import Product, Category, Order, OrderItem
 from django.db.models import Q, Count, Case, When, Value, IntegerField
 from .search import word_query, word_variants, suggest_query
 from urllib.parse import urlencode
@@ -11,6 +11,8 @@ from django.urls import reverse
 import os
 from pathlib import Path
 from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
 
 # Create your views here.
 
@@ -251,3 +253,36 @@ def search_suggestions(request):
             })
 
     return JsonResponse({'suggestions': results})
+
+@login_required
+def checkout_view(request):
+    cart = Cart(request)
+    items = list(cart)
+    if not items:
+        return redirect('cart')
+    total = sum(item['subtotal'] for item in items)
+
+    if request.method == 'POST':
+        form = CheckoutForm(request.POST)
+        if form.is_valid():
+            with transaction.atomic():
+                order = form.save(commit=False)
+                order.user = request.user
+                order.total = total
+                order.save()
+                OrderItem.objects.bulk_create([
+                    OrderItem(order=order, product=i['product'], name=i['product'].name, price=i['product'].price, quantity=i['quantity']) for i in items
+                ])
+            cart.clear()
+            return redirect('order_confirmation', pk=order.pk)
+        else:
+            form = CheckoutForm(initial={
+                'full_name': f"{request.user.first_name} {request.user.last_name}".strip(),
+                'email': request.user.email,
+            })
+        return render(request, 'store/checkout.html', {'form': form, 'items': items, 'total': total})
+
+@login_required
+def order_confirmation_view(request, pk):
+    order = get_object_or_404(Order.object.prefetch_related('items'), pk=pk, user=request.user)
+    return render(request, 'store/order_confirmation.html', {'order': order})
