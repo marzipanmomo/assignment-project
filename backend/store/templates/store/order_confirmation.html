@@ -1,0 +1,35 @@
+{% extends 'store/base.html' %}
+{% block title %}Order placed{% endblock %}
+
+{% block content %}
+<section class="checkout-page">
+    <div class="order-confirmation">
+        <div class="contact-form confirmation">
+            <h2>Thank you, {{ order.full_name }}!</h2>
+            <p>Your order <strong>#{{ order.pk }}</strong> has been placed.</p>
+            <p class="payment-note">Pay on delivery. This is a demo store, so nothing has been charged.</p>
+            <a href="{% url 'products' %}" class="tag">Continue shopping</a>
+        </div>
+
+        <div class="order-summary">
+            <h3>Your order</h3>
+            {% for item in order.items.all %}
+            <div class="summary-row">
+                <div class="summary-name">
+                    {{ item.name }}
+                    <span class="price">Qty {{ item.quantity }}</span>
+                </div>
+                <p class="cart-subtotal">${{ item.subtotal|floatformat:"0g" }}</p>
+            </div>
+            {% endfor %}
+            <div class="cart-total">
+                <span>Total</span>
+                <strong>${{ order.total|floatformat:"0g" }}</strong>
+            </div>
+
+            <h3>Delivering to</h3>
+            <p>{{ order.full_name }}<br>{{ order.address|linebreaksbr }}<br>{{ order.city }}, {{ order.postal_code }}<br>{{ order.phone }}</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

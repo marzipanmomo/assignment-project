@@ -271,18 +271,22 @@ def checkout_view(request):
                 order.total = total
                 order.save()
                 OrderItem.objects.bulk_create([
-                    OrderItem(order=order, product=i['product'], name=i['product'].name, price=i['product'].price, quantity=i['quantity']) for i in items
+                    OrderItem(order=order, product=i['product'], name=i['product'].name,
+                              price=i['product'].price, quantity=i['quantity'])
+                    for i in items
                 ])
             cart.clear()
             return redirect('order_confirmation', pk=order.pk)
-        else:
-            form = CheckoutForm(initial={
-                'full_name': f"{request.user.first_name} {request.user.last_name}".strip(),
-                'email': request.user.email,
-            })
-        return render(request, 'store/checkout.html', {'form': form, 'items': items, 'total': total})
+    else:
+        form = CheckoutForm(initial={
+            'full_name': f"{request.user.first_name} {request.user.last_name}".strip(),
+            'email': request.user.email,
+        })
+
+    return render(request, 'store/checkout.html', {'form': form, 'items': items, 'total': total})
 
 @login_required
 def order_confirmation_view(request, pk):
-    order = get_object_or_404(Order.object.prefetch_related('items'), pk=pk, user=request.user)
+    # filtering by user means nobody can read another customer's order by changing the number
+    order = get_object_or_404(Order.objects.prefetch_related('items'), pk=pk, user=request.user)
     return render(request, 'store/order_confirmation.html', {'order': order})

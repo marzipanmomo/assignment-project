@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import home_view, categories_view, contact_view, category_detail_view, products_view, product_detail_view, cart_add, cart_remove, cart_update, cart_view, search_suggestions
+from .views import home_view, categories_view, contact_view, category_detail_view, products_view, product_detail_view, cart_add, cart_remove, cart_update, cart_view, search_suggestions, order_confirmation_view, checkout_view
 
 urlpatterns = [
     path('', home_view, name='home'),
@@ -13,4 +13,6 @@ urlpatterns = [
     path('cart/update/<int:pk>', cart_update, name="cart_update"),
     path('cart/remove/<int:pk>', cart_remove, name="cart_remove"),
     path('search/suggest/', search_suggestions, name='search_suggest'),
+    path('checkout/', checkout_view, name='checkout'),
+    path('orders/<int:pk>/', order_confirmation_view, name='order_confirmation'),
 ]

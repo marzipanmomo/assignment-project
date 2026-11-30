@@ -1,0 +1,66 @@
+{% extends 'store/base.html' %}
+{% block title %}Checkout{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'home' %}">Cart</a></li>
+        <li aria-current="page">Checkout</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<section class="checkout-page">
+    <h2>⋆⊱༻ Checkout ༺⊰⋆</h2>
+
+    <div class="checkout-layout">
+        <form method="POST" class="contact-form" novalidate data-validate data-once>
+           {% csrf_token %}
+           <h3>Delivery details</h3>
+           
+           {% if form.errors %}
+                <p class="form-alert" role="alert">Please fix the highlighted fields below.</p>
+           {% endif %}
+
+           {% include 'store/_form_field.html' with field=form.full_name %}
+           {% include 'store/_form_field.html' with field=form.email %}
+           {% include 'store/_form_field.html' with field=form.phone %}
+           {% include 'store/_form_field.html' with field=form.address %}
+           {% include 'store/_form_field.html' with field=form.city %}
+           {% include 'store/_form_field.html' with field=form.postal_code %}
+           {% include 'store/_form_field.html' with field=form.notes %}
+            
+           <p class="payment-note">Payment: pay on delivery. This is a demo store, so no real payment is taken.</p>
+           <button type="submit" class="auth-button">Place order</button>
+        </form>
+
+        <aside class="order-summary">
+            <h3>Order summary</h3>
+            {% for item in items %}
+            <div class="summary-row">
+                {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}" alt="" class="cart-thumb">
+                {% else %}
+                    <div class="cart-thumb"></div>
+                {% endif %}
+
+                <div class="summary-name">
+                    {{ item.product.name }}
+                    <span class="price">Qty {{ item.quantity }}</span>     
+                </div>
+                <p class="cart-subtotal">${{ item.subtotal|floatformat:"0g" }}</p>
+            </div>
+            {% endfor %}
+
+            <div class="cart-total">
+                <span>Total</span>
+                <strong>${{ total|floatformat:"0g" }}</strong>
+            </div>
+
+            <a href="{% url 'cart' %}" class="filter-reset">Edit cart</a>
+        </aside>
+    </div>
+</section>
+{% endblock %}
