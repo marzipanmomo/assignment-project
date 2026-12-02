@@ -814,7 +814,7 @@ body:has(dialog[open]){overflow: hidden;}
 
 .qty-input{
     width: 64px;
-    padding: 8px;
+    padding: 12px 8px;
 }
 
 .add-form{display: flex; gap: 8px; align-items: center;}
@@ -984,14 +984,14 @@ body.auth-page .theme-toggle{position: absolute; top: 16px; right: 16px;}
 /* grid */
 
 /* auto-fit: cards stretch to fill the row */
-.spotlight-grid, .category-grid{
+.spotlight-grid, .category-grid, .related-grid{
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 20px;
 }
 
 /* auto-fill: cards keep a normal width even when there are only one or two */
-.product-grid, .related-grid{
+.product-grid{
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 20px;
