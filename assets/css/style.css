@@ -1033,3 +1033,49 @@ input:-webkit-autofill{
 body.auth-page .theme-toggle{position: absolute; top: 16px; right: 16px;}
 
 [data-theme="dark"] .logo{filter:invert(1);}
+
+/*---------------------------------------------------------------------------------*/
+/* form fields */
+
+.field{
+    margin-bottom: 14px;
+    text-align: left;
+}
+
+.field label, .field-label{
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.field input, .field select, .field textarea{
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.field textarea{
+    resize: vertical;
+    min-height: 80px;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus{
+    outline: none;
+    border-color: var(--text-muted);
+}
+
+.field.field.has-error input,
+.field.has-error select,
+.field.field.has-error textarea{
+    border-color: var(--error);
+}
+/*---------------------------------------------------------------------------------*/
