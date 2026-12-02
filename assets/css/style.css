@@ -495,10 +495,15 @@ a.add-to-cart-btn{display: inline-block; text-decoration: none; color: var(--tex
 }
 
 .contact-layout{
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    display: flex;
+    flex-direction: column;
     gap: 32px;
-    align-items: start;
+    align-items: center;
+}
+
+.contact-form, .contact-details{ 
+    width: 100%;
+    max-width: 600px;
 }
 
 .field-error{margin: 4px 0 0; font-size: 13px; color: var(--error);}
