@@ -8,6 +8,9 @@
             <h2>Thank you, {{ order.full_name }}!</h2>
             <p>Your order <strong>#{{ order.pk }}</strong> has been placed.</p>
             <p class="payment-note">Pay on delivery. This is a demo store, so nothing has been charged.</p>
+            {% if not user.is_authenticated %}
+                <p class="payment-note">Please note your order number. Because this is a demo store, no confirmation email is sent.</p>
+            {% endif %}
             <a href="{% url 'products' %}" class="tag">Continue shopping</a>
         </div>
 

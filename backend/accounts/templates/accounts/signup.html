@@ -56,6 +56,7 @@
             </form>
             <p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Log In</a></p>
         </div>
+            {% include 'store/_demo_footer.html' %}
     <!--calling js file for the show/hide button-->
     <script src="{% static 'javascript/form-validate.js' %}"></script>
     <script src="{% static 'javascript/toggle.js' %}"></script>

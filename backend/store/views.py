@@ -6,12 +6,11 @@ from .search import word_query, word_variants, suggest_query
 from urllib.parse import urlencode
 from django.views.decorators.http import require_POST
 from .cart import Cart
-from django.http import JsonResponse
+from django.http import JsonResponse, Http404
 from django.urls import reverse
 import os
 from pathlib import Path
 from django.conf import settings
-from django.contrib.auth.decorators import login_required
 from django.db import transaction
 
 # Create your views here.
@@ -254,7 +253,6 @@ def search_suggestions(request):
 
     return JsonResponse({'suggestions': results})
 
-@login_required
 def checkout_view(request):
     cart = Cart(request)
     items = list(cart)
@@ -267,7 +265,7 @@ def checkout_view(request):
         if form.is_valid():
             with transaction.atomic():
                 order = form.save(commit=False)
-                order.user = request.user
+                order.user = request.user if request.user.is_authenticated else None
                 order.total = total
                 order.save()
                 OrderItem.objects.bulk_create([
@@ -276,17 +274,28 @@ def checkout_view(request):
                     for i in items
                 ])
             cart.clear()
+
+            placed = request.session.get('order_ids', [])
+            placed.append(order.pk)
+            request.session['order_ids'] = placed[-20:]
+
             return redirect('order_confirmation', pk=order.pk)
     else:
-        form = CheckoutForm(initial={
-            'full_name': f"{request.user.first_name} {request.user.last_name}".strip(),
-            'email': request.user.email,
-        })
+        initial={}
+        if request.user.is_authenticated:
+            initial = {
+                 'full_name': f"{request.user.first_name} {request.user.last_name}".strip(),
+                            'email': request.user.email,
+            }
+        form = CheckoutForm(initial=initial)
 
     return render(request, 'store/checkout.html', {'form': form, 'items': items, 'total': total})
 
-@login_required
 def order_confirmation_view(request, pk):
     # filtering by user means nobody can read another customer's order by changing the number
-    order = get_object_or_404(Order.objects.prefetch_related('items'), pk=pk, user=request.user)
+    order = get_object_or_404(Order.objects.prefetch_related('items'), pk=pk)
+    is_owner = request.user.is_authenticated and order.user == request.user.id
+    placed_here = pk in request.session.get('order_ids', [])
+    if not(is_owner or placed_here):
+        raise Http404
     return render(request, 'store/order_confirmation.html', {'order': order})

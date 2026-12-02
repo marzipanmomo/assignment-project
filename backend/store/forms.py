@@ -71,3 +71,8 @@ class CheckoutForm(forms.ModelForm):
             if not re.fullmatch(r'[\d\s()+\-]+', phone) or not 7 <= len(digits) <= 15:
                 raise forms.ValidationError("Enter a valid phone number, for example +44 7700 900123.")
             return phone
+
+        def clean_email(self):
+            email = self.cleaned_data['email'].strip().lower()
+            validate_email_domain(email)
+            return email
