@@ -891,7 +891,7 @@ body:has(dialog[open]){overflow: hidden;}
 .payment-note, .cart-hint{font-size: 13px; color: var(--text-muted);}
 .payment-note{margin: 16px 0;}
 
-.order-confirmation{max-width: 640px; margin: 0 auto; display: grid; gap: 20px;}
+.order-confirmation{max-width: 640px; margin: 0 auto; display: grid; gap: 18px;}
 
 .order-confirmation .contact-form{max-width: none; width: 100%;}
 
@@ -992,7 +992,7 @@ body:has(dialog[open]){overflow: hidden;}
 .order-steps li.done::before{background: var(--accent);}
 .order-steps li.current{font-weight: 600;}
 
-.checkout-page .add-to-cart-btn{justify-self: start;}
+.checkout-page .add-to-cart-btn.btn-primary{justify-self: start;}
 
 /*---------------------------------------------------------------------------------*/
 /* dark mode support */
