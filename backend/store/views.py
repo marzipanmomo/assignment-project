@@ -278,6 +278,7 @@ def checkout_view(request):
             placed = request.session.get('order_ids', [])
             placed.append(order.pk)
             request.session['order_ids'] = placed[-20:]
+            request.session['just_placed'] = order.pk
 
             return redirect('order_confirmation', pk=order.pk)
     else:
@@ -291,11 +292,21 @@ def checkout_view(request):
 
     return render(request, 'store/checkout.html', {'form': form, 'items': items, 'total': total})
 
+def my_orders_view(request):
+    ids = request.session.get('order_ids', [])        # orders placed in this browser
+    condition = Q(pk__in=ids)
+    if request.user.is_authenticated:
+        condition |= Q(user=request.user)             # plus the account's own orders
+    orders = Order.objects.filter(condition).prefetch_related('items__product')
+    return render(request, 'store/my_orders.html', {'orders': orders})
+
+
 def order_confirmation_view(request, pk):
-    # filtering by user means nobody can read another customer's order by changing the number
     order = get_object_or_404(Order.objects.prefetch_related('items'), pk=pk)
-    is_owner = request.user.is_authenticated and order.user == request.user.id
+    is_owner = request.user.is_authenticated and order.user_id == request.user.id
     placed_here = pk in request.session.get('order_ids', [])
-    if not(is_owner or placed_here):
+    if not (is_owner or placed_here):
         raise Http404
-    return render(request, 'store/order_confirmation.html', {'order': order})
+    just_placed = request.session.pop('just_placed', None) == pk   # true only once, straight after ordering
+    return render(request, 'store/order_confirmation.html',
+                  {'order': order, 'just_placed': just_placed})

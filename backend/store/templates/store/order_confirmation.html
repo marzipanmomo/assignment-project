@@ -1,9 +1,21 @@
 {% extends 'store/base.html' %}
-{% block title %}Order placed{% endblock %}
+{% block title %}Order #{{ order.pk }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'my_orders' %}">My orders</a></li>
+        <li aria-current="page">Order #{{ order.pk }}</li>
+    </ol>
+</nav>
+{% endblock %}
 
 {% block content %}
 <section class="checkout-page">
     <div class="order-confirmation">
+
+        {% if just_placed %}
         <div class="contact-form confirmation">
             <h2>Thank you, {{ order.full_name }}!</h2>
             <p>Your order <strong>#{{ order.pk }}</strong> has been placed.</p>
@@ -13,8 +25,28 @@
             {% endif %}
             <a href="{% url 'products' %}" class="tag">Continue shopping</a>
         </div>
-
+        {% else %}
+        <h2>Order #{{ order.pk }}</h2>
+        {% endif %}
+        
         <div class="order-summary">
+            <div class="order-card-head">
+                <span class="order-date">Placed {{ order.created_at|date:"j M Y" }}</span>
+                <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+            </div>
+
+            {% with steps=order.progress %}
+            {% if steps %}
+                <ol class="order-steps">
+                    {% for step in steps %}
+                        <li class="{% if step.done %}done{% endif %}{% if step.current %} current{% endif %}"{% if step.current %} aria-current="step"{% endif %}>{{ step.label }}</li>
+                    {% endfor %}
+                </ol>
+            {% else %}
+                <p class="payment-note">This order was cancelled.</p>
+            {% endif %}
+            {% endwith %}
+
             <h3>Your order</h3>
             {% for item in order.items.all %}
             <div class="summary-row summary-row--text">
@@ -42,6 +74,8 @@
             </div>
             {% endif %}
         </div>
+
+        <button class="add-to-cart-btn"><a href="{% url 'my_orders' %}" class="filter-reset">All my orders</a></button>
     </div>
 </section>
 {% endblock %}

@@ -64,6 +64,15 @@ class Order(models.Model):
     def __str__(self):
         return f"Order #{self.pk} ({self.full_name})"
 
+    @property
+    def progress(self):
+        """Steps for the progress bar, or None for a cancelled order."""
+        if self.status == 'cancelled':
+            return None
+        steps = [(key, label) for key, label in self.STATUS_CHOICES if key != 'cancelled']
+        position = [key for key, _ in steps].index(self.status)
+        return [{'label': label, 'done': i <= position, 'current': i == position} for i, (key, label) in enumerate(steps)]
+
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
     product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, blank=True)
