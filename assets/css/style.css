@@ -992,7 +992,7 @@ body:has(dialog[open]){overflow: hidden;}
 .order-steps li.done::before{background: var(--accent);}
 .order-steps li.current{font-weight: 600;}
 
-.checkout-page .add-to-cart-btn.btn-primary{justify-self: start;}
+.checkout-page .add-to-cart-btn.btn-small{justify-self: start;}
 
 /*---------------------------------------------------------------------------------*/
 /* dark mode support */
@@ -1038,7 +1038,7 @@ input::placeholder, textarea::placeholder{color: var(--text-muted); opacity: 0.8
     filter: brightness(1.15);
 }
 
-.btn-small{padding: 8px 16px; font-size: 13px;}
+.add-to-cart-btn.btn-small{padding: 8px 16px; font-size: 13px; background: var(--accent); color: var(--on-accent);}
 
 /*---------------------------------------------------------------------------------*/
 /* autofilled fields */
