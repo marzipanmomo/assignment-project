@@ -846,8 +846,6 @@ body:has(dialog[open]){overflow: hidden;}
 /*---------------------------------------------------------------------------------*/
 /* checkout page */
 
-.checkout-page h2{text-align: center;}
-
 .checkout-layout{
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
@@ -857,10 +855,13 @@ body:has(dialog[open]){overflow: hidden;}
     margin: 0 auto;
 }
 
+
 .order-summary{
     padding: 24px;
     text-align: left;
 }
+
+
 
 .order-summary h3, .checkout-page .contact-form h3{margin-top: 0;}
 
@@ -888,6 +889,8 @@ body:has(dialog[open]){overflow: hidden;}
 
 .order-confirmation{max-width: 640px; margin: 0 auto; display: grid; gap: 20px;}
 .order-confirmation .confirmation h2{margin-top: 0;}
+
+.order-confirmation .contact-form{max-width: none; width: 100%;}
 
 .payment-note a, .cart-hint a{color: var(--accent);}
 
