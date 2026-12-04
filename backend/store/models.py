@@ -12,10 +12,10 @@ class Category(models.Model):
     name = models.CharField(max_length=100)
     slug = models.SlugField(unique=True)
     group = models.CharField(max_length=20, choices=GROUP_CHOICES)
-
+    position = models.PositiveSmallIntegerField(default=100, help_text="Lower numbers appear first within a group")
     class Meta:
         verbose_name_plural = "categories"
-        ordering = ['group', 'name']
+        ordering = ['group', 'position', 'name']
 
     def __str__(self):
         return f"{self.name} ({self.get_group_display()})"

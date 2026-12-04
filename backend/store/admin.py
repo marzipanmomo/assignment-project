@@ -4,7 +4,8 @@ from .models import Category, Product, ContactMessage, Order, OrderItem
 # Register your models here.
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'group', 'slug')
+    list_display = ('name', 'group', 'position', 'slug')
+    list_editable = ('position',)
     list_filter = ('group',)
     prepopulated_fields = {'slug': ('name',)}
 

@@ -9,6 +9,8 @@ from store.models import Category, Product
 
 CSV_PATH = Path(__file__).resolve().parents[2] / 'data' / 'products.csv'
 
+POSITIONS = {'living-room': 1, 'kitchen-dining': 2, 'bedroom': 3, 'bathroom': 4}
+
 class Command(BaseCommand):
     help = "Important categories and product from store/data/products.csv"
 
@@ -53,6 +55,9 @@ class Command(BaseCommand):
                             defaults={'name': cat_name, 'group': group},
                         )
                         product.categories.add(category)
+
+        for slug, position in POSITIONS.items():
+            Category.objects.filter(slug=slug).update(position=position)
 
         self.stdout.write(self.style.SUCCESS(
             f"Done: {created} created, {updated} updated, "

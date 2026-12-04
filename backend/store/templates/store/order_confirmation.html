@@ -17,7 +17,7 @@
         <div class="order-summary">
             <h3>Your order</h3>
             {% for item in order.items.all %}
-            <div class="summary-row">
+            <div class="summary-row summary-row--text">
                 <div class="summary-name">
                     {{ item.name }}
                     <span class="price">Qty {{ item.quantity }}</span>
@@ -30,8 +30,17 @@
                 <strong>${{ order.total|floatformat:"0g" }}</strong>
             </div>
 
-            <h3>Delivering to</h3>
-            <p>{{ order.full_name }}<br>{{ order.address|linebreaksbr }}<br>{{ order.city }}, {{ order.postal_code }}<br>{{ order.phone }}</p>
+            <div class="summary-section">
+                <h3>Delivering to</h3>
+                <p>{{ order.full_name }}<br>{{ order.address|linebreaksbr }}<br>{{ order.city }}, {{ order.postal_code }}<br>{{ order.phone }}</p>
+            </div>
+
+            {% if order.notes %}
+            <div class="summary-section">
+                <h3>Delivery notes</h3>
+                <p>{{ order.notes|linebreaksbr }}</p>
+            </div>
+            {% endif %}
         </div>
     </div>
 </section>

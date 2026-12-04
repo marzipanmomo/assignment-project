@@ -57,8 +57,8 @@
         </div>
 
         <div class="cart-actions">
-            <a href="{% url 'products' %}" class="filter-reset">Continue Shopping</a>
-            <a href="{% url 'checkout' %}" class="add-to-cart-btn">Proceed to checkout</a>
+            <a href="{% url 'products' %}" class="add-to-cart-btn">Continue Shopping</a>
+            <a href="{% url 'checkout' %}" class="add-to-cart-btn btn-primary">Proceed to checkout</a>
         </div>
         {% if not user.is_authenticated %}
             <p class="cart-hint">You can check out as a guest, or
@@ -75,7 +75,7 @@
 
     <dialog id="confirm-dialog" class="modal" aria-labelledby="confirm-title" aria-describedby="confirm-text">
         <div class="modal-box">
-            <button type="button" class="modal-close" data-modal-cancel aria-label="Close">x</button>
+            <button type="button" class="modal-close" data-modal-cancel aria-label="Close" class="cart-remove-form">x</button>
             <h3 id="confirm-title">Remove item?</h3>
             <p id="confirm-text"></p>
             <div class="modal-actions">
